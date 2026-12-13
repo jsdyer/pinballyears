@@ -1,40 +1,103 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Explore pinball machines by year, manufacturer and collection · CoolCode</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions</a></header>
+  <main id="main" tabindex="-1">
+    <div class="marquee">
+      <div>
+        <h1>{{TITLE}}</h1>
+        <p class="intro">{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <svg viewBox="0 0 270 132" aria-hidden="true">
+        <defs>
+          <radialGradient id="ball" cx="32%" cy="22%" r="79%">
+            <stop stop-color="white"/><stop stop-color="#d1fafa" offset=".29"/><stop stop-color="#96b3cf" offset=".5"/><stop stop-color="#2f1b66" offset=".55"/><stop stop-color="#827ee9" offset=".84"/><stop stop-color="white" offset="1"/>
+          </radialGradient>
+          <g id="bumper" stroke="#19122d" stroke-width="4"><circle r="28" fill="#ff737b"/><circle r="19" fill="#ffc857"/><path d="m0-13 4 8 9 1-7 7 2 9L0 7l-8 5 2-9-7-7 9-1Z" fill="#2e1742" stroke="none"/></g>
+          <g id="flipper" stroke-width="3"><path d="M0-15Q-17-12-14 3Q-11 18 7 13L68 6Q77 5 77 0T69-6Z" fill="#ff7580" stroke="#ffb5a1"/><circle r="6" fill="#311748"/></g>
+        </defs>
+        <path d="M20 85 89 8m-55 81 117-68 95 66M68 78l44-69 107 72" fill="none" stroke="#624494" stroke-width="4"/>
+        <use href="#bumper" x="62" y="43"/><use href="#bumper" x="211" y="43"/>
+        <path d="M197 6l-56 40m37-41-44 32m23-30-26 18" stroke="#6cf3d0" stroke-width="4" stroke-linecap="round"/>
+        <use href="#flipper" transform="translate(34 92) rotate(19)"/><use href="#flipper" transform="translate(234 92) scale(-1 1) rotate(19)"/>
+        <circle cx="112" cy="64" r="24" fill="url(#ball)"/><circle cx="103" cy="54" r="6" fill="white"/>
+        <path d="m163 58 3 12 11 4-11 3-3 12-3-12-12-3 12-4Z" fill="#ffe99b"/>
+      </svg>
+    </div>
+    <div class="modes" role="group" aria-label="Explore pinball">
+      <button id="explore" aria-pressed="true">Explore</button>
+      <button id="play" aria-pressed="false">Which came first?</button>
+      <button id="upload" aria-expanded="false" aria-controls="import">Use my CSV</button>
+    </div>
+    <section id="import" hidden aria-labelledby="import-heading">
+      <h2 id="import-heading">Explore your own collection</h2>
+      <p>Choose a UTF-8 CSV with one listing per row. Include <code>title,manufacturer,year,location</code> in the first row. <a href="./example.csv" download>Download an example</a></p>
+      <p>Up to 2 MB or 10,000 rows. Files and filters stay in this tab. Reload to clear them.</p>
+      <label for="file">Choose a CSV file</label>
+      <input id="file" type="file" accept=".csv,text/csv">
+      <p id="problem" role="alert"></p>
+    </section>
+    <div id="scope"><span id="description"></span> <a href="#sources" id="credits">Sources</a><button id="restore" hidden>Use public examples</button></div>
+    <div id="filters">
+      <label>Location<select id="location"></select></label>
+      <label>Manufacturer<select id="maker"></select></label>
+      <label>Decade<select id="era"></select></label>
+      <label>Search<input type="search" maxlength="180" id="search" placeholder="Title, year, place…"></label>
+      <button id="clear">Reset</button>
+    </div>
+    <div class="line">
+      <label class="check"><input type="checkbox" id="shared"> Listed in multiple places</label>
+      <button id="share" class="link">Copy view link</button>
+      <span id="saved" role="status"></span>
+    </div>
+    <noscript>This explorer needs JavaScript. The public collection lists appear in the project source.</noscript>
+    <section id="game" hidden aria-labelledby="game-title">
+      <div class="line"><h2 id="game-title">Which came first?</h2><strong id="score"></strong></div>
+      <p>Choose the model with the earlier year. The filters above set your pool of machines.</p>
+      <div id="choices"></div>
+      <p role="status" id="answer"></p>
+      <div id="proof"></div>
+      <button id="next" class="primary" hidden>Next pair →</button>
+    </section>
+    <section id="explorer" aria-labelledby="chart-title">
+      <div class="board">
+        <div class="line">
+          <h2 id="chart-title">Listings by model decade</h2>
+          <span id="total" role="status"></span>
+        </div>
+        <div id="chart"></div>
+        <p id="hint"></p>
+      </div>
+      <div class="line" id="results">
+        <h2>Machines</h2>
+        <label>Order <select id="sort"><option value="old">Oldest first</option><option value="new">Newest first</option><option value="alpha">Title A–Z</option><option value="many">Most listings</option></select></label>
+      </div>
+      <div id="empty" hidden><p>No listings match all these filters. <button class="link" id="reset">Show all listings</button></p></div>
+      <div id="cards"></div>
+      <button id="more" hidden>Show more</button>
+      <a href="#main" class="top">Back to top ↑</a>
+    </section>
+    <section id="sources" tabindex="-1" aria-labelledby="source-title">
+      <h2 id="source-title">What counts as a listing?</h2>
+      <p id="source-note"></p>
+      <p>Each row contributes one listing. The same model can appear in several collections. We group titles with the same manufacturer and year. Select a place under a machine to check the original list.</p>
+      <ul id="references"></ul>
+      <p id="external">For current locations, visit <a href="https://pinballmap.com/" rel="noreferrer">Pinball Map</a>. These examples use the lists above independently.</p>
     </section>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>
 </body>
 </html>

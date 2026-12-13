@@ -1,16 +1,29 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "pinballyears",
+  "title": "Pinball Years",
+  "description": "Compare pinball machines by decade, manufacturer and collection, then test your memory of release years.",
+  "category": "media",
+  "tags": [
+    "pinball",
+    "arcades",
+    "museum",
+    "Canada",
+    "manufacturers",
+    "decades",
+    "Bally",
+    "Williams",
+    "Stern",
+    "Gottlieb",
+    "CSV",
+    "quiz"
+  ],
+  "icon": "gamepad-2",
+  "url": "/pinballyears/",
+  "source": "https://github.com/jsdyer/pinballyears",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Selected Canadian, US and Dutch collection lists supply model years. You can also explore your own CSV locally."
   }
 }
